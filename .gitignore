@@ -1,0 +1,24 @@
+# Gradle and build output
+.gradle/
+build/
+out/
+
+# IntelliJ Platform Gradle Plugin and Kotlin caches
+.intellijPlatform/
+.kotlin/
+
+# IDE-local files
+.idea/
+.agents/
+*.iml
+*.ipr
+*.iws
+
+# Local environment and operating system files
+local.properties
+.DS_Store
+Thumbs.db
+*.log
+
+# Local build snapshots
+.checkpoints/

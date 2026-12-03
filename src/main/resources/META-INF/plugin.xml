@@ -1,0 +1,113 @@
+<idea-plugin>
+
+    <id>ru.sliva.bem-completion</id>
+
+    <name>BEM Completion</name>
+
+    <vendor url="https://github.com/SlivaNilow">Sliva</vendor>
+
+    <description><![CDATA[
+        <p>Fast, context-aware BEM class completion for HTML and PHP files in PhpStorm.</p>
+        <ul>
+            <li>Generates BEM class suggestions from a configurable suffix dictionary.</li>
+            <li>Detects the nearest suitable parent block and uses its first matching class.</li>
+            <li>Keeps already used block elements at the end of the completion list.</li>
+            <li>Supports configurable ignored tags, ignored classes, and Emmet prefixes.</li>
+            <li>Shows suggestions after <code>Enter</code> and when typing <code>.</code>.</li>
+        </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h2>2.1.0</h2>
+        <h3>Added</h3>
+        <ul>
+            <li>"Generate SCSS Structure" action: builds the sibling <code>style.scss</code>
+                from the markup; re-running adds only missing selectors.</li>
+            <li>Completion inside <code>class="…"</code>: block elements with utility classes,
+                <code>js-block-part</code> hooks and <code>_is-*</code> states.</li>
+            <li>Elements already described in the block's <code>style.scss</code> are suggested
+                as that block's exact dictionary.</li>
+            <li>Markup and style inspections: element naming, missing styles,
+                unused selectors, button <code>type</code>, image <code>alt</code>.</li>
+            <li><code>Ctrl+Click</code> on a class opens its selector in the sibling
+                <code>style.scss</code>.</li>
+            <li>Settings for style file names, state list and showing suggestions
+                right after insertion.</li>
+        </ul>
+        <h3>Changed</h3>
+        <ul>
+            <li>Emmet abbreviations expand automatically, no extra <code>Tab</code>.</li>
+            <li>Inserted scaffolds follow the current indentation and code style.</li>
+        </ul>
+        <h3>Fixed</h3>
+        <ul>
+            <li>A dot in plain text no longer opens suggestions.</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.xml</depends>
+    <depends>com.jetbrains.php</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+
+        <completion.contributor
+                language="HTML"
+                implementationClass="ru.sliva.BemCompletionContributor"/>
+
+        <completion.contributor
+                language="PHP"
+                implementationClass="ru.sliva.BemCompletionContributor"/>
+
+        <projectConfigurable instance="ru.sliva.BemConfigurable"/>
+        <postStartupActivity implementation="ru.sliva.BemLearningStartupActivity"/>
+
+        <enterHandlerDelegate implementation="ru.sliva.BemEnterHandler"/>
+        <typedHandler implementation="ru.sliva.BemTypedHandler"/>
+
+        <gotoDeclarationHandler implementation="ru.sliva.BemStyleGotoDeclarationHandler"/>
+
+        <localInspection language="HTML"
+                         shortName="BemNaming"
+                         displayName="BEM: naming rules"
+                         groupName="BEM"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="ru.sliva.BemNamingInspection"/>
+
+        <localInspection language="HTML"
+                         shortName="BemMarkup"
+                         displayName="BEM: markup rules"
+                         groupName="BEM"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="ru.sliva.BemMarkupInspection"/>
+
+        <localInspection language="HTML"
+                         shortName="BemMissingStyle"
+                         displayName="BEM: class without styles"
+                         groupName="BEM"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="ru.sliva.BemMissingStyleInspection"/>
+
+        <localInspection shortName="BemUnusedStyle"
+                         displayName="BEM: selector not used in markup"
+                         groupName="BEM"
+                         enabledByDefault="true"
+                         level="WEAK WARNING"
+                         implementationClass="ru.sliva.BemUnusedStyleInspection"/>
+    </extensions>
+
+    <actions>
+        <action id="ru.sliva.BemGenerateStyle"
+                class="ru.sliva.BemGenerateStyleAction"
+                text="Generate SCSS Structure"
+                description="Create or extend the neighbouring style.scss from the markup of this template">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+
+</idea-plugin>
